@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🎂 生日快乐</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --pink-deep: #c2185b;
+    --pink-mid: #f06292;
+    --pink-soft: #fce4ec;
+    --gold: #ffd700;
+    --cream: #fff8f0;
+    --dark: #12001f;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--dark);
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none; -webkit-user-select: none;
+  }
+
+  #c { display: block; position: fixed; inset: 0; z-index: 1; }
+
+  /* ── Bokeh bg ── */
+  .bokeh {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  }
+  .bokeh span {
+    position: absolute; border-radius: 50%;
+    animation: bokeh-float linear infinite;
+    opacity: 0;
+  }
+  @keyframes bokeh-float {
+    0%   { transform: translateY(110vh) scale(0.5); opacity: 0; }
+    10%  { opacity: var(--op); }
+    90%  { opacity: var(--op); }
+    100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+  }
+
+  /* ── Header ── */
+  #hd {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    text-align: center; padding: 14px 16px 8px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(18,0,31,0.85) 60%, transparent);
+  }
+  #hd h1 {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(26px, 7vw, 44px);
+    background: linear-gradient(135deg, #ffd700, #ffb347, #ff69b4, #da70d6);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 18px rgba(255,180,80,0.5));
+    line-height: 1.2;
+  }
+  #hd p {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: clamp(13px, 3.5vw, 18px);
+    color: rgba(255,230,180,0.82);
+    margin-top: 2px;
+    letter-spacing: 0.25em;
+  }
+
+  /* ── Controls ── */
+  #ctrl {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 10px 20px clamp(24px, 6vw, 40px);
+    background: linear-gradient(transparent, rgba(12,0,25,0.92) 40%);
+  }
+  #msg {
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: clamp(14px, 4vw, 19px);
+    color: rgba(255,230,180,0.9);
+    margin-bottom: 12px;
+    letter-spacing: 0.18em;
+    min-height: 28px;
+    text-align: center;
+    transition: opacity 0.5s;
+  }
+
+  #btn {
+    position: relative;
+    width: clamp(168px, 52vw, 230px);
+    height: clamp(54px, 14vw, 66px);
+    border: none; border-radius: 100px;
+    cursor: pointer;
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: clamp(17px, 4.8vw, 23px);
+    letter-spacing: 0.15em;
+    color: #fff;
+    background: linear-gradient(135deg, #ff4d94 0%, #e91e63 45%, #c2185b 100%);
+    box-shadow:
+      0 0 0 1px rgba(255,100,150,0.3),
+      0 0 25px rgba(255,60,130,0.55),
+      0 0 55px rgba(255,60,130,0.25),
+      0 6px 24px rgba(0,0,0,0.5);
+    transition: transform 0.12s, box-shadow 0.2s, background 0.4s, opacity 0.3s;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.28) 0%, transparent 55%);
+    border-radius: inherit;
+  }
+  #btn::after {
+    content: '';
+    position: absolute; inset: -2px;
+    border-radius: inherit;
+    background: conic-gradient(from 0deg, #ffd700, #ff69b4, #da70d6, #ffd700);
+    z-index: -1; opacity: 0;
+    transition: opacity 0.4s;
+    animation: spin 3s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #btn.glow::after { opacity: 0.7; }
+
+  #btn:active { transform: scale(0.95); }
+  #btn.blowing {
+    background: linear-gradient(135deg, #90a4ae, #607d8b, #455a64);
+    box-shadow: 0 0 15px rgba(100,120,130,0.3), 0 6px 16px rgba(0,0,0,0.4);
+  }
+  #btn.done {
+    background: linear-gradient(135deg, #a5d6a7, #4caf50, #2e7d32);
+    box-shadow: 0 0 28px rgba(80,200,100,0.5), 0 6px 20px rgba(0,0,0,0.4);
+  }
+  #btn:disabled { cursor: default; }
+
+  #rbtn {
+    margin-top: 10px;
+    background: none;
+    border: 1px solid rgba(255,255,255,0.25);
+    color: rgba(255,255,255,0.55);
+    font-family: 'Ma Shan Zheng', cursive;
+    font-size: clamp(12px, 3.2vw, 15px);
+    padding: 7px 26px;
+    border-radius: 100px;
+    cursor: pointer;
+    display: none;
+    transition: border-color 0.2s, color 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #rbtn.show { display: block; }
+  #rbtn:active { color: #fff; border-color: rgba(255,255,255,0.6); }
+
+  /* confetti */
+  .cf {
+    position: fixed; pointer-events: none; z-index: 30;
+    border-radius: 2px;
+    animation: cf-fall linear forwards;
+    opacity: 0;
+  }
+  @keyframes cf-fall {
+    0%   { transform: translateY(-20px) rotate(0deg) scale(1); opacity: 1; }
+    85%  { opacity: 0.9; }
+    100% { transform: translateY(105vh) rotate(800deg) scale(0.5); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="bokeh" id="bokeh"></div>
+<canvas id="c"></canvas>
+
+<div id="hd">
+  <h1>Happy Birthday</h1>
+  <p>✨ 许下你最美好的愿望 ✨</p>
+</div>
+
+<div id="ctrl">
+  <div id="msg">点击按钮，深吸一口气，吹灭蜡烛 🕯️</div>
+  <button id="btn">💨 &nbsp;吹蜡烛</button>
+  <button id="rbtn">↺ 重新许愿</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════
+//  BOKEH BACKGROUND
+// ═══════════════════════════════════════════════
+(function() {
+  const container = document.getElementById('bokeh');
+  const colors = ['rgba(255,100,180,VAR)','rgba(255,200,80,VAR)','rgba(180,100,255,VAR)','rgba(100,200,255,VAR)','rgba(255,150,100,VAR)'];
+  for (let i = 0; i < 22; i++) {
+    const el = document.createElement('span');
+    const size = 20 + Math.random() * 80;
+    const op = 0.04 + Math.random() * 0.1;
+    const col = colors[i % colors.length].replace('VAR', op);
+    el.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      background:${col};
+      animation-duration:${6+Math.random()*10}s;
+      animation-delay:${-Math.random()*12}s;
+      --op:${op};
+      filter:blur(${size*0.3}px);
+    `;
+    container.appendChild(el);
+  }
+})();
+
+// ═══════════════════════════════════════════════
+//  THREE.JS SCENE
+// ═══════════════════════════════════════════════
+const canvas = document.getElementById('c');
+const W = window.innerWidth, H = window.innerHeight;
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2.5));
+renderer.setSize(W, H);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0018);
+scene.fog = new THREE.FogExp2(0x0d0018, 0.048);
+
+const camera = new THREE.PerspectiveCamera(46, W/H, 0.1, 80);
+camera.position.set(0, 2.6, 8.2);
+camera.lookAt(0, 0.4, 0);
+
+// ── Lights ──────────────────────────────────────
+scene.add(new THREE.AmbientLight(0x2a0a3a, 1.2));
+
+const sunLight = new THREE.DirectionalLight(0xfff5e0, 1.8);
+sunLight.position.set(4, 10, 6);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.near = 0.5;
+sunLight.shadow.camera.far = 30;
+sunLight.shadow.camera.left = -6; sunLight.shadow.camera.right = 6;
+sunLight.shadow.camera.top = 6; sunLight.shadow.camera.bottom = -6;
+scene.add(sunLight);
+
+// Rim light (pink)
+const rimLight = new THREE.DirectionalLight(0xff4488, 0.6);
+rimLight.position.set(-5, 3, -4);
+scene.add(rimLight);
+
+// ── Materials Helper ────────────────────────────
+const M = (col, opts={}) => new THREE.MeshStandardMaterial({ color: col, ...opts });
+
+function addMesh(geo, mat, parent, x=0, y=0, z=0) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+function cyl(rt, rb, h, segs, mat, parent, x=0, y=0, z=0) {
+  return addMesh(new THREE.CylinderGeometry(rt, rb, h, segs), mat, parent, x, y, z);
+}
+
+function sphere(r, mat, parent, x=0, y=0, z=0) {
+  return addMesh(new THREE.SphereGeometry(r, 20, 20), mat, parent, x, y, z);
+}
+
+// ── Root groups ─────────────────────────────────
+const root = new THREE.Group(); scene.add(root);
+const cakeG = new THREE.Group(); root.add(cakeG);
+const candleG = new THREE.Group(); root.add(candleG);
+
+// ══════════════════════════════════════════════
+//  CAKE CONSTRUCTION
+// ══════════════════════════════════════════════
+
+// --- Doily plate ---
+const doilyMat = M(0xfff9f5, { roughness: 0.55, metalness: 0.05 });
+cyl(2.3, 2.3, 0.045, 80, doilyMat, cakeG, 0, -1.48, 0);
+// Doily rim details (thin ring)
+cyl(2.28, 2.28, 0.055, 80, M(0xf0e0d0, { roughness: 0.5 }), cakeG, 0, -1.465, 0);
+
+// ── TIER 1 (bottom) ─────────────────────────────
+const T1_Y = -1.08, T1_H = 0.82, T1_R = 1.6;
+// Cake body
+cyl(T1_R, T1_R*1.02, T1_H, 72, M(0xfce4ec, { roughness: 0.8, metalness: 0 }), cakeG, 0, T1_Y, 0);
+// Horizontal stripe bands
+for (let s = 0; s < 3; s++) {
+  cyl(T1_R+0.005, T1_R+0.005, 0.04, 72, M(s%2===0?0xf8bbd0:0xfce4ec, { roughness: 0.7 }), cakeG, 0, T1_Y - 0.25 + s*0.22, 0);
+}
+// Bottom cream base
+cyl(T1_R*1.03, T1_R*1.05, 0.1, 72, M(0xffffff, { roughness: 0.55 }), cakeG, 0, T1_Y - T1_H/2 + 0.04, 0);
+// Top cream ridge T1
+const cream1Y = T1_Y + T1_H/2 + 0.01;
+cyl(T1_R+0.03, T1_R+0.03, 0.14, 72, M(0xfffaf8, { roughness: 0.5 }), cakeG, 0, cream1Y + 0.04, 0);
+// Cream rosettes around T1 top rim (spheroid blobs)
+const rosetteMat = M(0xfffcfa, { roughness: 0.45, metalness: 0.02 });
+for (let i = 0; i < 14; i++) {
+  const a = (i/14)*Math.PI*2;
+  const rx = Math.cos(a)*(T1_R+0.01), rz = Math.sin(a)*(T1_R+0.01);
+  const rg = new THREE.SphereGeometry(0.095, 10, 10);
+  const rm = new THREE.Mesh(rg, rosetteMat);
+  rm.scale.y = 0.75;
+  rm.position.set(rx, cream1Y + 0.1, rz);
+  rm.castShadow = true;
+  cakeG.add(rm);
+  // tiny second blob
+  const rb2 = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), rosetteMat);
+  rb2.position.set(rx*0.88, cream1Y + 0.155, rz*0.88);
+  cakeG.add(rb2);
+}
+
+// ── TIER 2 (middle) ─────────────────────────────
+const T2_Y = -0.17, T2_H = 0.72, T2_R = 1.18;
+cyl(T2_R, T2_R*1.01, T2_H, 64, M(0xf48fb1, { roughness: 0.8 }), cakeG, 0, T2_Y, 0);
+for (let s = 0; s < 2; s++) {
+  cyl(T2_R+0.005, T2_R+0.005, 0.038, 64, M(s%2===0?0xf06292:0xf48fb1, { roughness: 0.7 }), cakeG, 0, T2_Y - 0.18 + s*0.22, 0);
+}
+cyl(T2_R*1.02, T2_R*1.04, 0.09, 64, M(0xffffff, { roughness: 0.55 }), cakeG, 0, T2_Y - T2_H/2 + 0.03, 0);
+const cream2Y = T2_Y + T2_H/2 + 0.01;
+cyl(T2_R+0.025, T2_R+0.025, 0.12, 64, M(0xfffaf8, { roughness: 0.5 }), cakeG, 0, cream2Y + 0.035, 0);
+for (let i = 0; i < 10; i++) {
+  const a = (i/10)*Math.PI*2;
+  const rx = Math.cos(a)*(T2_R+0.01), rz = Math.sin(a)*(T2_R+0.01);
+  const rm = new THREE.Mesh(new THREE.SphereGeometry(0.082, 10, 10), rosetteMat);
+  rm.scale.y = 0.72; rm.position.set(rx, cream2Y + 0.088, rz); rm.castShadow = true;
+  cakeG.add(rm);
+  const rb2 = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), rosetteMat);
+  rb2.position.set(rx*0.86, cream2Y + 0.14, rz*0.86); cakeG.add(rb2);
+}
+
+// ── TIER 3 (top) ─────────────────────────────────
+const T3_Y = 0.63, T3_H = 0.65, T3_R = 0.8;
+cyl(T3_R, T3_R*1.015, T3_H, 56, M(0xe91e63, { roughness: 0.78 }), cakeG, 0, T3_Y, 0);
+for (let s = 0; s < 2; s++) {
+  cyl(T3_R+0.006, T3_R+0.006, 0.033, 56, M(s%2===0?0xc2185b:0xe91e63, { roughness: 0.7 }), cakeG, 0, T3_Y - 0.12 + s*0.18, 0);
+}
+cyl(T3_R*1.02, T3_R*1.04, 0.08, 56, M(0xffffff, { roughness: 0.5 }), cakeG, 0, T3_Y - T3_H/2 + 0.025, 0);
+const cream3Y = T3_Y + T3_H/2 + 0.01;
+cyl(T3_R+0.02, T3_R+0.02, 0.1, 56, M(0xfffaf8, { roughness: 0.48 }), cakeG, 0, cream3Y + 0.03, 0);
+// Top flat cream surface
+cyl(T3_R-0.02, T3_R-0.02, 0.025, 56, M(0xfffcfa, { roughness: 0.42 }), cakeG, 0, cream3Y + 0.065, 0);
+for (let i = 0; i < 7; i++) {
+  const a = (i/7)*Math.PI*2;
+  const rx = Math.cos(a)*(T3_R+0.005), rz = Math.sin(a)*(T3_R+0.005);
+  const rm = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 10), rosetteMat);
+  rm.scale.y = 0.7; rm.position.set(rx, cream3Y + 0.075, rz); rm.castShadow = true;
+  cakeG.add(rm);
+}
+
+// ── STRAWBERRIES ────────────────────────────────
+const strawMat  = M(0xd32f2f, { roughness: 0.65 });
+const strawLeaf = M(0x388e3c, { roughness: 0.75 });
+function addStrawberry(parent, x, y, z, scale=1) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(scale);
+  // Body
+  const body = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.2, 12), strawMat);
+  body.rotation.z = Math.PI; body.position.y = 0.06; body.castShadow = true;
+  g.add(body);
+  // Top cap sphere
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), strawMat);
+  cap.position.y = 0.1; cap.castShadow = true; g.add(cap);
+  // Leaves
+  for (let i = 0; i < 4; i++) {
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6), strawLeaf);
+    const a = (i/4)*Math.PI*2;
+    leaf.position.set(Math.cos(a)*0.07, 0.19, Math.sin(a)*0.07);
+    leaf.scale.set(1, 0.4, 1); g.add(leaf);
+  }
+  // Seeds (tiny yellow dots)
+  const seedMat = M(0xffeb3b, { roughness: 0.5 });
+  for (let i = 0; i < 8; i++) {
+    const seed = new THREE.Mesh(new THREE.SphereGeometry(0.012, 4, 4), seedMat);
+    const a = (i/8)*Math.PI*2, tilt = 0.5 + Math.random()*0.8;
+    seed.position.set(Math.cos(a)*0.08*Math.sin(tilt), 0.06 + Math.cos(tilt)*0.1, Math.sin(a)*0.08*Math.sin(tilt));
+    g.add(seed);
+  }
+  parent.add(g);
+  return g;
+}
+
+// T1 strawberries (6 around)
+for (let i = 0; i < 6; i++) {
+  const a = (i/6)*Math.PI*2 + 0.2;
+  addStrawberry(cakeG, Math.cos(a)*1.3, cream1Y + 0.14, Math.sin(a)*1.3, 1.1);
+}
+// T2 strawberries (4)
+for (let i = 0; i < 4; i++) {
+  const a = (i/4)*Math.PI*2 + 0.4;
+  addStrawberry(cakeG, Math.cos(a)*0.95, cream2Y + 0.12, Math.sin(a)*0.95, 0.95);
+}
+// T3 top center strawberry
+addStrawberry(cakeG, 0, cream3Y + 0.1, 0, 1.15);
+
+// ── GOLD SPRINKLES & STARS ───────────────────────
+const goldMat  = M(0xffd700, { roughness: 0.2, metalness: 0.8 });
+const silverMat = M(0xe8eaf6, { roughness: 0.15, metalness: 0.9 });
+// Top tier sprinkles
+for (let i = 0; i < 22; i++) {
+  const a = Math.random()*Math.PI*2, r = Math.random()*0.6;
+  const mat = i % 3 === 0 ? silverMat : goldMat;
+  const s = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.1, 6), mat);
+  s.position.set(Math.cos(a)*r, cream3Y + 0.075, Math.sin(a)*r);
+  s.rotation.set(Math.random()*0.5, 0, Math.random()*Math.PI);
+  cakeG.add(s);
+}
+// Gold pearls on T2
+for (let i = 0; i < 8; i++) {
+  const a = (i/8)*Math.PI*2;
+  sphere(0.038, goldMat, cakeG, Math.cos(a)*0.82, cream2Y + 0.04, Math.sin(a)*0.82);
+}
+
+// ── RIBBON / BAND DECORATION ─────────────────────
+const ribbonMat = M(0xc2185b, { roughness: 0.3, metalness: 0.2 });
+// T1 ribbon
+cyl(T1_R+0.012, T1_R+0.012, 0.06, 72, ribbonMat, cakeG, 0, T1_Y + 0.1, 0);
+// T2 ribbon
+cyl(T2_R+0.01, T2_R+0.01, 0.055, 64, ribbonMat, cakeG, 0, T2_Y + 0.08, 0);
+// T3 ribbon
+cyl(T3_R+0.01, T3_R+0.01, 0.05, 56, ribbonMat, cakeG, 0, T3_Y + 0.06, 0);
+
+// ── DRIPS (cream dripping effect) ────────────────
+function addDrip(parent, angle, radius, startY, length, col) {
+  const x = Math.cos(angle)*radius, z = Math.sin(angle)*radius;
+  const drip = cyl(0.028, 0.022, length, 8, M(col, { roughness: 0.5 }), parent, x, startY - length/2, z);
+  // Drop at bottom
+  sphere(0.032, M(col, { roughness: 0.5 }), parent, x, startY - length - 0.01, z);
+}
+const dripAngles1 = [0.3, 1.1, 2.0, 3.3, 4.5, 5.4];
+dripAngles1.forEach(a => addDrip(cakeG, a, T1_R-0.05, cream1Y - 0.01, 0.12 + Math.random()*0.1, 0xfffcfa));
+const dripAngles2 = [0.8, 2.4, 4.0];
+dripAngles2.forEach(a => addDrip(cakeG, a, T2_R-0.04, cream2Y - 0.01, 0.1 + Math.random()*0.08, 0xfffcfa));
+
+// ══════════════════════════════════════════════
+//  CANDLES
+// ══════════════════════════════════════════════
+const CANDLE_POS = [
+  [0,    0   ],
+  [ 0.36, 0.32], [-0.36, 0.32],
+  [ 0.36,-0.32], [-0.36,-0.32]
+];
+const CANDLE_COLS = [0xff4081, 0xffeb3b, 0x40c4ff, 0xb39ddb, 0x80cbc4];
+const CANDLE_BASE_Y = cream3Y + 0.07;
+const CANDLE_H = 0.58;
+
+const flameGrps = [], flameLights = [];
+
+CANDLE_POS.forEach(([cx, cz], i) => {
+  const g = new THREE.Group();
+  g.position.set(cx, CANDLE_BASE_Y, cz);
+  candleG.add(g);
+
+  const col = CANDLE_COLS[i];
+  // Body
+  const body = cyl(0.058, 0.058, CANDLE_H, 16, M(col, { roughness: 0.65 }), g, 0, CANDLE_H/2, 0);
+  // Stripe on candle
+  cyl(0.061, 0.061, 0.04, 16, M(0xffffff, { roughness: 0.6, transparent:true, opacity:0.6 }), g, 0, CANDLE_H*0.6, 0);
+  // Wax drip
+  cyl(0.062, 0.062, 0.03, 16, M(0xfff8f0, { roughness: 0.55 }), g, 0, CANDLE_H - 0.01, 0);
+
+  // Wick
+  cyl(0.007, 0.007, 0.065, 6, M(0x1a1a1a, { roughness: 1 }), g, 0, CANDLE_H + 0.025, 0);
+
+  // ── Flame ──
+  const fg = new THREE.Group();
+  fg.position.y = CANDLE_H + 0.065;
+  g.add(fg);
+
+  // Outer glow halo
+  const haloGeo = new THREE.SphereGeometry(0.12, 10, 10);
+  const haloMat = new THREE.MeshStandardMaterial({
+    color: 0xff6600, emissive: 0xff4400, emissiveIntensity: 1.5,
+    transparent: true, opacity: 0.18, depthWrite: false
+  });
+  const halo = new THREE.Mesh(haloGeo, haloMat);
+  halo.position.y = 0.05; fg.add(halo);
+
+  // Outer flame cone
+  const outerFlame = new THREE.Mesh(
+    new THREE.ConeGeometry(0.058, 0.22, 9),
+    new THREE.MeshStandardMaterial({
+      color: 0xff7700, emissive: 0xff5500, emissiveIntensity: 3,
+      transparent: true, opacity: 0.9, depthWrite: false, roughness: 0.2
+    })
+  );
+  outerFlame.position.y = 0.12; fg.add(outerFlame);
+
+  // Mid flame
+  const midFlame = new THREE.Mesh(
+    new THREE.ConeGeometry(0.035, 0.17, 8),
+    new THREE.MeshStandardMaterial({
+      color: 0xffaa00, emissive: 0xff8800, emissiveIntensity: 4,
+      transparent: true, opacity: 0.88, depthWrite: false, roughness: 0.1
+    })
+  );
+  midFlame.position.y = 0.1; fg.add(midFlame);
+
+  // Inner core (white-yellow)
+  const coreFlame = new THREE.Mesh(
+    new THREE.ConeGeometry(0.016, 0.1, 7),
+    new THREE.MeshStandardMaterial({
+      color: 0xffffff, emissive: 0xffffcc, emissiveIntensity: 6,
+      transparent: true, opacity: 0.95, depthWrite: false
+    })
+  );
+  coreFlame.position.y = 0.065; fg.add(coreFlame);
+
+  flameGrps.push(fg);
+
+  // Point light
+  const pl = new THREE.PointLight(0xff8c00, 1.1, 2.8);
+  pl.position.set(cx, CANDLE_BASE_Y + CANDLE_H + 0.15, cz);
+  scene.add(pl);
+  flameLights.push(pl);
+});
+
+// ══════════════════════════════════════════════
+//  SMOKE PARTICLES
+// ══════════════════════════════════════════════
+const SMOKE_N = 160;
+const smokePositions = new Float32Array(SMOKE_N * 3);
+const smokeSizes     = new Float32Array(SMOKE_N);
+const smokeState = [];
+
+for (let i = 0; i < SMOKE_N; i++) {
+  smokePositions[i*3] = 999;
+  smokeSizes[i] = 0;
+  const ci = i % CANDLE_POS.length;
+  smokeState.push({ active: false, cx: CANDLE_POS[ci][0], cz: CANDLE_POS[ci][1], x:0,y:0,z:0, vx:0,vy:0,vz:0, life:0, maxLife:0 });
+}
+
+const smokeGeo = new THREE.BufferGeometry();
+smokeGeo.setAttribute('position', new THREE.BufferAttribute(smokePositions, 3));
+
+const smokeMat = new THREE.PointsMaterial({
+  color: 0xbbbbbb, size: 0.22, transparent: true, opacity: 0.38,
+  sizeAttenuation: true, depthWrite: false
+});
+scene.add(new THREE.Points(smokeGeo, smokeMat));
+
+function emitSmoke() {
+  for (let i = 0; i < SMOKE_N; i++) {
+    if (!smokeState[i].active) {
+      const p = smokeState[i];
+      p.active = true;
+      p.x = p.cx + (Math.random()-0.5)*0.04;
+      p.y = CANDLE_BASE_Y + CANDLE_H + 0.09;
+      p.z = p.cz + (Math.random()-0.5)*0.04;
+      p.vx = (Math.random()-0.5)*0.007;
+      p.vy = 0.013 + Math.random()*0.013;
+      p.vz = (Math.random()-0.5)*0.007;
+      p.life = 0;
+      p.maxLife = 90 + Math.floor(Math.random()*70);
+      return;
+    }
+  }
+}
+
+function updateSmoke() {
+  for (let i = 0; i < SMOKE_N; i++) {
+    const p = smokeState[i];
+    if (!p.active) { smokePositions[i*3] = 999; continue; }
+    p.life++;
+    p.x += p.vx; p.y += p.vy; p.z += p.vz;
+    p.vx += (Math.random()-0.5)*0.0015;
+    p.vz += (Math.random()-0.5)*0.0015;
+    smokePositions[i*3]   = p.x;
+    smokePositions[i*3+1] = p.y;
+    smokePositions[i*3+2] = p.z;
+    if (p.life >= p.maxLife) p.active = false;
+  }
+  smokeGeo.attributes.position.needsUpdate = true;
+}
+
+// ══════════════════════════════════════════════
+//  STAR FIELD
+// ══════════════════════════════════════════════
+const starGeo = new THREE.BufferGeometry();
+const starPos = new Float32Array(250 * 3);
+for (let i = 0; i < 250; i++) {
+  starPos[i*3]   = (Math.random()-0.5)*28;
+  starPos[i*3+1] = (Math.random()-0.5)*16;
+  starPos[i*3+2] = (Math.random()-0.5)*16 - 3;
+}
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color:0xffffff, size:0.045, transparent:true, opacity:0.5, sizeAttenuation:true })));
+
+// ══════════════════════════════════════════════
+//  STATE & ANIMATION
+// ══════════════════════════════════════════════
+let STATE = 'WAITING'; // WAITING | BLOWING | DONE
+let blowProg = 0, smokeTimer = 0, smokeEmitCount = 0;
+const clock = new THREE.Clock();
+let t = 0;
+
+function finishBlowing() {
+  if (STATE === 'DONE') return;
+  STATE = 'DONE';
+  flameGrps.forEach((fg, i) => { fg.visible = false; flameLights[i].intensity = 0; });
+  document.getElementById('msg').textContent = '🌟 愿望已经许下，生日快乐！';
+  const btn = document.getElementById('btn');
+  btn.textContent = '🎉 心愿成真！';
+  btn.classList.remove('blowing'); btn.classList.add('done');
+  btn.disabled = true;
+  document.getElementById('rbtn').classList.add('show');
+  confetti();
+}
+
+function animateFlames(dt) {
+  if (STATE === 'DONE') return;
+  const blowing = STATE === 'BLOWING';
+
+  flameGrps.forEach((fg, i) => {
+    if (!fg.visible) return;
+    const ws = blowing ? 0.45 : 0.07;
+    const wf = blowing ? 14 : 3.5;
+    fg.rotation.x = Math.sin(t*wf + i*1.5) * ws;
+    fg.rotation.z = Math.cos(t*wf*0.8 + i*1.1) * ws * 0.7;
+    const pulse = 1 + Math.sin(t*9 + i*2)*0.07;
+    fg.scale.set(pulse, pulse + Math.sin(t*13)*0.05, pulse);
+
+    if (blowing) {
+      blowProg = Math.min(blowProg + 0.009, 1);
+      const s = Math.max(0, 1 - blowProg);
+      fg.scale.multiplyScalar(s);
+      flameLights[i].intensity = 1.1 * s;
+      if (blowProg >= 1) finishBlowing();
+    } else {
+      flameLights[i].intensity = 0.7 + Math.sin(t*10 + i*1.7)*0.25;
+    }
+  });
+}
+
+function render() {
+  requestAnimationFrame(render);
+  const dt = clock.getDelta();
+  t += dt;
+
+  // Gentle cake wobble
+  const bobY = Math.sin(t*0.65)*0.016;
+  root.position.y = bobY;
+  root.rotation.y += 0.0025;
+
+  animateFlames(dt);
+
+  if (STATE === 'BLOWING' || (STATE === 'DONE' && smokeEmitCount < 300)) {
+    smokeTimer++;
+    if (smokeTimer % 2 === 0) { emitSmoke(); smokeEmitCount++; }
+    updateSmoke();
+  }
+
+  renderer.render(scene, camera);
+}
+render();
+
+// ── Resize ──────────────────────────────────────
+window.addEventListener('resize', () => {
+  const w = innerWidth, h = innerHeight;
+  camera.aspect = w/h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+
+// ── Buttons ─────────────────────────────────────
+const btn  = document.getElementById('btn');
+const rbtn = document.getElementById('rbtn');
+const msg  = document.getElementById('msg');
+
+btn.addEventListener('click', () => {
+  if (STATE !== 'WAITING') return;
+  STATE = 'BLOWING';
+  btn.textContent = '💨 吹灭中...';
+  btn.classList.add('blowing');
+  msg.textContent = '✨ 闭上眼睛，许下最美好的愿望...';
+  btn.classList.add('glow');
+});
+rbtn.addEventListener('click', () => location.reload());
+
+// ── Confetti ────────────────────────────────────
+function confetti() {
+  const cols = ['#ff4081','#ffd700','#40c4ff','#b39ddb','#69f0ae','#ff6d00','#f06292','#80cbc4'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'cf';
+      const size = 6 + Math.random()*10;
+      el.style.cssText = `
+        left:${Math.random()*100}vw; top:-15px;
+        width:${size}px; height:${size*(0.4+Math.random()*0.8)}px;
+        background:${cols[i%cols.length]};
+        border-radius:${Math.random()>0.5?'50%':'3px'};
+        animation-duration:${1.8+Math.random()*2.5}s;
+        animation-delay:${Math.random()*0.8}s;
+        transform:rotate(${Math.random()*180}deg);
+      `;
+      document.body.appendChild(el);
+      el.addEventListener('animationend', ()=>el.remove());
+    }, i * 35);
+  }
+}
+</script>
+</body>
+</html>
